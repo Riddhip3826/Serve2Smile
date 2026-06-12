@@ -1,0 +1,6 @@
+{
+  "name": "Serve2Smile",
+  "description": "Serve Food. Share Smiles. A platform to reduce food waste by connecting food donors, NGOs, and volunteers to help communities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

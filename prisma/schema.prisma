@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  supabaseId String  @unique // ID from Supabase Auth
+  email     String   @unique
+  name      String
+  role      Role     @default(DONOR)
+  avatarUrl String?
+  phone     String?
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  donations   Donation[]  @relation("DonorToDonation")
+  deliveries  Delivery[]  @relation("VolunteerToDelivery")
+}
+
+model Donation {
+  id          String   @id @default(uuid())
+  donorId     String
+  donor       User     @relation("DonorToDonation", fields: [donorId], references: [id])
+  title       String
+  description String?
+  quantity    String
+  category    String
+  foodType    FoodType
+  status      Status   @default(PENDING)
+  pickupTime  String
+  pickupLocation String
+  latitude    Float?
+  longitude   Float?
+  images      String[] // Array of URLs from Supabase Storage
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  delivery    Delivery?
+}
+
+model Delivery {
+  id          String   @id @default(uuid())
+  donationId  String   @unique
+  donation    Donation @relation(fields: [donationId], references: [id])
+  volunteerId  String?
+  volunteer    User?    @relation("VolunteerToDelivery", fields: [volunteerId], references: [id])
+  status      DeliveryStatus @default(PENDING)
+  proofImage  String?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum Role {
+  DONOR
+  NGO
+  VOLUNTEER
+  ADMIN
+}
+
+enum FoodType {
+  VEG
+  NON_VEG
+  VEGAN
+}
+
+enum Status {
+  PENDING
+  ACCEPTED
+  PICKUP_ASSIGNED
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+}
+
+enum DeliveryStatus {
+  PENDING
+  IN_TRANSIT
+  COMPLETED
+  FAILED
+}
